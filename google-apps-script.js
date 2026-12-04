@@ -1,22 +1,4 @@
-/**
- * GOOGLE APPS SCRIPT - HỆ THỐNG NHẬN ĐƠN HÀNG TỰ ĐỘNG CHO HUGZ
- * 
- * Hướng dẫn cài đặt:
- * 1. Mở file Google Sheets (Trang tính) bạn muốn lưu đơn hàng.
- * 2. Trên thanh menu, chọn: Tiện ích mở rộng (Extensions) -> Apps Script.
- * 3. Xóa hết mã cũ trong file Mã.gs (Code.gs) và dán toàn bộ đoạn mã dưới đây vào.
- * 4. Bấm biểu tượng Đĩa mềm (Lưu / Save - Ctrl+S).
- * 5. Bấm nút xanh "Triển khai" (Deploy) ở góc trên bên phải -> chọn "Triển khai mới" (New deployment).
- *    - Chọn loại: Ứng dụng web (Web app).
- *    - Mô tả: Nhận đơn hàng Hugz
- *    - Thực thi dưới tên (Execute as): "Tôi" (Me - levihien823@gmail.com)
- *    - Ai có quyền truy cập (Who has access): "Bất kỳ ai" (Anyone) -> RẤT QUAN TRỌNG!
- * 6. Bấm "Triển khai" (Deploy).
- *    - Nếu Google hiện popup "Cần có quyền" (Authorization required) -> Bấm "Xem lại quyền"
- *    - Chọn tài khoản Google của bạn -> Bấm "Nâng cao" (Advanced) ở góc dưới
- *    - Bấm "Đi tới... (không an toàn)" -> Bấm "Cho phép" (Allow).
- * 7. Copy đường link "URL của ứng dụng web" (kết thúc bằng /exec) gửi lại cho mình nhé!
- */
+
 
 function doGet(e) {
   try {
