@@ -1,0 +1,93 @@
+{
+  "name": "My Sub-Workflow 1",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            },
+            {
+              "name": "category"
+            },
+            {
+              "name": "color"
+            },
+            {
+              "name": "maxPrice",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        256,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://thehugzlife.store/data/products-ai.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        336
+      ],
+      "id": "8791c196-bcf8-4361-889d-4a761b0991d6",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst request = $('When Executed by Another Workflow').first().json;\n\nconst products = items.flatMap(item => {\n  const data = item.json;\n  return Array.isArray(data)\n    ? data\n    : Array.isArray(data.products)\n      ? data.products\n      : [data];\n});\n\nfunction normalize(value) {\n  return String(value ?? '')\n    .toLowerCase()\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/đ/g, 'd')\n    .replace(/[^a-z0-9\\s]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nconst stopWords = new Set([\n  'minh', 'toi', 'ban', 'muon', 'can', 'tim',\n  'mua', 'cho', 'voi', 'mot', 'nhung', 'cua',\n  'duoc', 'khong', 'co', 'loai', 'giup',\n  'nhe', 'gia', 'duoi', 'nghin', 'ngan',\n  'vnd', 'hugz'\n]);\n\nconst query = normalize(request.query);\nconst category = normalize(request.category);\nconst color = normalize(request.color);\nconst maxPrice = Number(request.maxPrice) || 0;\n\nconst keywords = [...new Set(\n  query.split(' ').filter(word =>\n    word.length >= 2 &&\n    !stopWords.has(word) &&\n    !/^\\d+$/.test(word)\n  )\n)];\n\nconst results = products.map(product => {\n  const name = normalize(product.name);\n  const productCategory = normalize(product.category);\n  const description = normalize(product.description);\n  const colors = normalize(\n    product.colors ?? product.color ?? ''\n  );\n\n  const searchText = [\n    name, productCategory, description, colors,\n    normalize(product.tags ?? '')\n  ].join(' ');\n\n  const price = Number(product.price) || 0;\n\n  // Loại sản phẩm vượt ngân sách nếu có giá hợp lệ.\n  if (maxPrice > 0 && (price <= 0 || price > maxPrice)) {\n    return null;\n  }\n\n  let score = 0;\n\n  for (const word of keywords) {\n    if (name.includes(word)) score += 4;\n    if (productCategory.includes(word)) score += 3;\n    if (description.includes(word)) score += 1;\n  }\n\n  if (category && searchText.includes(category)) {\n    score += 5;\n  }\n\n  if (color && colors.includes(color)) {\n    score += 5;\n  }\n\n  return { product, score };\n})\n.filter(result => result && result.score > 0)\n.sort((a, b) => b.score - a.score)\n.slice(0, 3)\n.map(({ product }) => ({\n  id: product.id,\n  name: product.name,\n  price: product.price,\n  priceFormatted: product.priceFormatted,\n  imageUrl: product.imageUrl ?? product.image ?? null,\n  productUrl: product.productUrl ?? null,\n  description: product.description ?? ''\n}));\n\nreturn [{\n  json: {\n    products: results,\n    count: results.length,\n    message: results.length\n      ? `Tìm thấy ${results.length} sản phẩm phù hợp.`\n      : 'Không tìm thấy sản phẩm phù hợp trong danh mục.'\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        336
+      ],
+      "id": "e9e9d9c1-5705-43e2-b3fc-e68d495e07a6",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
