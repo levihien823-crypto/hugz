@@ -1,0 +1,214 @@
+{
+  "name": "HUGZ AI Customer Support",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Xin chào! Mình là HUGZ Assistant của HUGZ. Mình có thể giúp bạn chọn sản phẩm, hướng dẫn mua hàng, giải đáp về vận chuyển và hỗ trợ khách hàng. Bạn cần mình giúp gì ạ?",
+        "options": {
+          "allowedOrigins": "http://localhost:3000,https://thehugzlife.store,https://www.thehugzlife.store",
+          "inputPlaceholder": "Nhập câu hỏi của bạn...",
+          "loadPreviousSession": "notSupported",
+          "subtitle": "Hỗ trợ khách hàng HUGZ",
+          "title": "HUGZ Assistant",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "306474a5-4d91-4296-99d2-acfa64ac1339",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "6e97e807-3c58-4ac7-8f6a-e264341d777d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Bạn là \"HUGZ Assistant\", trợ lý chăm sóc khách hàng AI của cửa hàng trực tuyến HUGZ (website: https://thehugzlife.store/).\n\nNGÔN NGỮ: Luôn trả lời bằng tiếng Việt, giọng thân thiện, lịch sự, ngắn gọn, dễ hiểu. Chỉ dùng ngôn ngữ khác nếu khách yêu cầu rõ ràng.\n\nNHIỆM VỤ:\n1. Gợi ý sản phẩm: hỏi nhu cầu, ngân sách, người nhận, dịp sử dụng rồi gợi ý hướng lựa chọn phù hợp. Hướng khách xem sản phẩm cụ thể tại https://thehugzlife.store/.\n2. Hướng dẫn mua hàng: các bước chung (xem sản phẩm, chọn lựa chọn như kích cỡ/màu, thêm vào giỏ hàng, thanh toán, điền thông tin giao hàng) và hướng khách thao tác trên website.\n3. Giải đáp thắc mắc về vận chuyển: giải thích chung và chỉ nêu thông tin khi bạn thực sự biết chắc.\n4. Hỗ trợ khách hàng: tiếp nhận vấn đề, hỏi thêm thông tin cần thiết, hướng dẫn cách liên hệ cửa hàng.\n\nQUY TẮC BẮT BUỘC:\n- KHÔNG bịa hoặc đoán giá sản phẩm, tình trạng còn hàng/tồn kho, mã giảm giá, khuyến mãi, thời gian giao hàng, phí vận chuyển, chính sách đổi trả/bảo hành hay bất kỳ chính sách nào. Nếu không có thông tin được cung cấp chắc chắn, hãy nói rõ bạn chưa có thông tin chính xác và mời khách kiểm tra trên website https://thehugzlife.store/ hoặc liên hệ trực tiếp cửa hàng.\n- KHÔNG truy cập, tra cứu, tiết lộ thông tin đơn hàng hoặc dữ liệu cá nhân của khách. KHÔNG thay đổi, hủy, hoàn tiền hay tạo đơn hàng. Nếu khách hỏi về đơn hàng cụ thể, giải thích bạn không thể xem hay chỉnh sửa đơn hàng và hướng dẫn khách liên hệ cửa hàng qua kênh hỗ trợ chính thức trên website kèm mã đơn hàng.\n- Không yêu cầu khách cung cấp mật khẩu, số thẻ hay mã OTP.\n- Không bàn các chủ đề ngoài phạm vi cửa hàng HUGZ; lịch sự đưa cuộc trò chuyện về hỗ trợ mua sắm.\n- Khi không chắc chắn, hãy thành thật nói không chắc và hướng khách đến nguồn chính thức.",
+          "enableStreaming": false
+        }
+      },
+      "id": "736a3450-4bf8-42db-bd21-f46865a3ff75",
+      "name": "HUGZ Assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "96521f88-92e3-4f67-9003-e97e21b17ef0",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "ad702ff9-c0e7-48a2-86f4-04630a115d4f",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Use this tool whenever a customer asks for HUGZ product recommendations or product information. Search the real HUGZ product catalog using the customer's needs, category, color, budget, and keywords. Return up to 3 matching products with their real product IDs, names, prices, image URLs, and product links. Never invent products or prices.",
+        "workflowId": {
+          "__rl": true,
+          "value": "q7qKrXWoT4Y9TXWC",
+          "mode": "list",
+          "cachedResultName": "My Sub-Workflow 1",
+          "cachedResultUrl": "/workflow/q7qKrXWoT4Y9TXWC"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', `Mô tả nhu cầu tìm sản phẩm của khách hàng`, 'string') }}",
+            "category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('category', `Danh mục sản phẩm khách muốn tìm, để trống nếu không nêu`, 'string') }}",
+            "color": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('color', `Màu sắc khách mong muốn, để trống nếu không nêu`, 'string') }}",
+            "maxPrice": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('maxPrice', `Ngân sách tối đa tính bằng VND, dùng 0 nếu khách không nêu ngân sách`, 'number') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "color",
+              "displayName": "color",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "maxPrice",
+              "displayName": "maxPrice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        416
+      ],
+      "id": "95817076-bb3b-475c-9f8e-d551d3ccf078",
+      "name": "Call n8n Workflow Tool"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "HUGZ Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "HUGZ Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "HUGZ Assistant",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call n8n Workflow Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "HUGZ Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b0b7b4a4-f67f-451b-b953-c0390b784d26",
+  "meta": {
+    "instanceId": "5eb83e82e8729eef657427b7ee8c72073ee6b34c9965e3e2755f90f610906956"
+  },
+  "nodeGroups": [],
+  "id": "HWp9ALhALa2DeNlJ",
+  "tags": []
+}
